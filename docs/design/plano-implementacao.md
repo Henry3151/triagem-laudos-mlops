@@ -1,6 +1,4 @@
-# Triagem de Laudos — Implementation Plan
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+# Triagem de Laudos — Plano de implementação
 
 **Goal:** Entregar o Tech Challenge completo: classificador de urgência de laudos (TF-IDF + Random Forest) servido por FastAPI em Docker, otimizado com ONNX Runtime, retreinado por DAG Airflow, monitorado por Prometheus + Grafana e validado por GitHub Actions.
 
@@ -8,7 +6,7 @@
 
 **Tech Stack:** Python 3.12, uv 0.11, scikit-learn 1.9.1, skl2onnx 1.20.0, onnxruntime 1.30.0, pandas 3.0.6, FastAPI 0.141.1, prometheus-client 0.26.0, Airflow 3.3.2, Prometheus v3.5.0, Grafana 12.1.0, GitHub Actions.
 
-**Spec:** `docs/superpowers/specs/2026-09-25-triagem-laudos-design.md`
+**Spec:** `docs/design/spec-triagem-laudos.md`
 
 ## Global Constraints
 
@@ -42,7 +40,7 @@
 **Interfaces:**
 - Produces: `triagem.__version__: str`; `triagem.preprocessamento.normalizar_texto(texto: str) -> str`
 
-- [ ] **Step 1: Criar a configuração do projeto**
+- [x] **Step 1: Criar a configuração do projeto**
 
 `pyproject.toml`:
 
@@ -108,12 +106,12 @@ addopts = "-q"
 __version__ = "0.1.0"
 ```
 
-- [ ] **Step 2: Instalar o ambiente**
+- [x] **Step 2: Instalar o ambiente**
 
 Run: `uv sync --all-extras`
 Expected: cria `.venv` e `uv.lock` sem erros.
 
-- [ ] **Step 3: Escrever o teste que falha**
+- [x] **Step 3: Escrever o teste que falha**
 
 `tests/test_preprocessamento.py`:
 
@@ -139,12 +137,12 @@ def test_string_vazia():
     assert normalizar_texto("") == ""
 ```
 
-- [ ] **Step 4: Rodar e ver falhar**
+- [x] **Step 4: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_preprocessamento.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.preprocessamento'`
 
-- [ ] **Step 5: Implementar**
+- [x] **Step 5: Implementar**
 
 `src/triagem/preprocessamento.py`:
 
@@ -167,12 +165,12 @@ def normalizar_texto(texto: str) -> str:
     return _ESPACOS.sub(" ", sem_acentos.lower()).strip()
 ```
 
-- [ ] **Step 6: Rodar e ver passar; lint**
+- [x] **Step 6: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_preprocessamento.py && uv run ruff check . && uv run ruff format --check .`
 Expected: 4 passed; ruff sem erros.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pyproject.toml uv.lock .python-version .gitattributes README.md src tests
@@ -197,7 +195,7 @@ git commit -m "build: scaffold do projeto com uv e normalização de texto"
   - `dividir(df: pd.DataFrame, proporcao_teste: float = 0.2, seed: int = 42) -> tuple[pd.DataFrame, pd.DataFrame]`
   - CLI: `python -m triagem.dados --saida data/raw/laudos_sinteticos.csv`
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 `tests/test_dados.py`:
 
@@ -284,12 +282,12 @@ def test_dividir_estratificado():
         assert abs(prop_total[classe] - prop_teste[classe]) < 0.02
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_dados.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.dados'`
 
-- [ ] **Step 3: Implementar `src/triagem/dados.py`**
+- [x] **Step 3: Implementar `src/triagem/dados.py`**
 
 ```python
 """Geração, carga, validação e divisão do dataset sintético de laudos."""
@@ -515,17 +513,17 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4: Gerar o CSV versionado**
+- [x] **Step 4: Gerar o CSV versionado**
 
 Run: `uv run python -m triagem.dados --saida data/raw/laudos_sinteticos.csv`
 Expected: `Dataset salvo em data\raw\laudos_sinteticos.csv` (3.001 linhas incluindo o cabeçalho).
 
-- [ ] **Step 5: Rodar e ver passar; lint**
+- [x] **Step 5: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_dados.py && uv run ruff check . && uv run ruff format --check .`
 Expected: todos passam.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/triagem/dados.py tests/test_dados.py data/raw/laudos_sinteticos.csv
@@ -547,7 +545,7 @@ git commit -m "feat: dataset sintético de laudos com contrato de dados"
   - `avaliar(pipeline: Pipeline, textos: Iterable[str], rotulos: Iterable[str]) -> dict` com as chaves `acuracia`, `f1_macro`, `recall_urgente` (float), `matriz_confusao` (`{"rotulos": list[str], "valores": list[list[int]]}`) e `n_amostras` (int)
   - fixtures de sessão em `tests/conftest.py`: `split_pequeno -> tuple[DataFrame, DataFrame]` e `pipeline_treinado -> Pipeline`
 
-- [ ] **Step 1: Criar as fixtures compartilhadas**
+- [x] **Step 1: Criar as fixtures compartilhadas**
 
 `tests/conftest.py`:
 
@@ -569,7 +567,7 @@ def pipeline_treinado(split_pequeno):
     return treinar(treino["texto"], treino["classe"], n_estimators=40)
 ```
 
-- [ ] **Step 2: Escrever os testes que falham**
+- [x] **Step 2: Escrever os testes que falham**
 
 `tests/test_modelo.py`:
 
@@ -604,12 +602,12 @@ def test_classes_do_modelo(pipeline_treinado):
     assert sorted(pipeline_treinado.classes_) == ["atencao", "normal", "urgente"]
 ```
 
-- [ ] **Step 3: Rodar e ver falhar**
+- [x] **Step 3: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_modelo.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.modelo'`
 
-- [ ] **Step 4: Implementar `src/triagem/modelo.py`**
+- [x] **Step 4: Implementar `src/triagem/modelo.py`**
 
 ```python
 """Construção, treino e avaliação do classificador TF-IDF + Random Forest."""
@@ -681,12 +679,12 @@ def avaliar(pipeline: Pipeline, textos: Iterable[str], rotulos: Iterable[str]) -
     }
 ```
 
-- [ ] **Step 5: Rodar e ver passar; lint**
+- [x] **Step 5: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_modelo.py && uv run ruff check . && uv run ruff format --check .`
 Expected: 4 passed.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/triagem/modelo.py tests/conftest.py tests/test_modelo.py
@@ -710,7 +708,7 @@ git commit -m "feat: classificador TF-IDF + Random Forest com métricas de avali
   - `onnx_export.verificar_paridade(pipeline, modelo_onnx: bytes, textos: Iterable[str], min_concordancia: float = 0.99, max_diff_prob: float = 1e-2) -> dict` com `concordancia` e `max_diff_prob` (float); lança `ParidadeOnnxError` se violar
   - `onnx_export.exportar_onnx(pipeline, destino: Path, textos_validacao: Iterable[str]) -> dict` (grava o arquivo **só** se a paridade passar; devolve o dict de paridade)
 
-- [ ] **Step 1: Adicionar a fixture ao `tests/conftest.py`** (no final do arquivo)
+- [x] **Step 1: Adicionar a fixture ao `tests/conftest.py`** (no final do arquivo)
 
 ```python
 @pytest.fixture(scope="session")
@@ -720,7 +718,7 @@ def modelo_onnx(pipeline_treinado) -> bytes:
     return converter_para_onnx(pipeline_treinado)
 ```
 
-- [ ] **Step 2: Escrever os testes que falham**
+- [x] **Step 2: Escrever os testes que falham**
 
 `tests/test_onnx_export.py`:
 
@@ -778,12 +776,12 @@ def test_exportar_nao_grava_se_paridade_falha(pipeline_treinado, split_pequeno, 
     assert not destino.exists()
 ```
 
-- [ ] **Step 3: Rodar e ver falhar**
+- [x] **Step 3: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_onnx_export.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.onnx_export'`
 
-- [ ] **Step 4: Implementar `src/triagem/onnx_runtime.py`**
+- [x] **Step 4: Implementar `src/triagem/onnx_runtime.py`**
 
 ```python
 """Inferência com ONNX Runtime (sem dependências de treino)."""
@@ -815,7 +813,7 @@ def prever_probabilidades_onnx(
     return np.asarray(probabilidades, dtype=np.float64)
 ```
 
-- [ ] **Step 5: Implementar `src/triagem/onnx_export.py`**
+- [x] **Step 5: Implementar `src/triagem/onnx_export.py`**
 
 ```python
 """Conversão do pipeline scikit-learn para ONNX, com verificação de paridade bloqueante."""
@@ -884,12 +882,12 @@ def exportar_onnx(pipeline: Pipeline, destino: Path, textos_validacao: Iterable[
     return paridade
 ```
 
-- [ ] **Step 6: Rodar e ver passar; lint**
+- [x] **Step 6: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_onnx_export.py && uv run ruff check . && uv run ruff format --check .`
 Expected: 5 passed.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/triagem/onnx_runtime.py src/triagem/onnx_export.py tests/conftest.py tests/test_onnx_export.py
@@ -914,7 +912,7 @@ git commit -m "feat: exportação ONNX com verificação de paridade"
   - `decidir_promocao(metricas: dict, metricas_campeao: dict | None, f1_minimo: float = 0.80, recall_urgente_minimo: float = 0.85, tolerancia: float = 0.01) -> DecisaoPromocao`
   - `promover(diretorio_versao: Path, models_dir: Path) -> Path` (substitui `models_dir/producao` inteiro e devolve o caminho)
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 `tests/test_artefatos.py`:
 
@@ -1002,12 +1000,12 @@ def test_promover_substitui_producao(tmp_path):
     assert not (destino / "sobra.txt").exists()
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_artefatos.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.artefatos'`
 
-- [ ] **Step 3: Implementar `src/triagem/artefatos.py`**
+- [x] **Step 3: Implementar `src/triagem/artefatos.py`**
 
 ```python
 """Versionamento de artefatos de modelo e quality gate de promoção (champion vs. challenger)."""
@@ -1104,12 +1102,12 @@ def promover(diretorio_versao: Path, models_dir: Path) -> Path:
     return destino
 ```
 
-- [ ] **Step 4: Rodar e ver passar; lint**
+- [x] **Step 4: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_artefatos.py && uv run ruff check . && uv run ruff format --check .`
 Expected: 10 passed.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/triagem/artefatos.py tests/test_artefatos.py
@@ -1134,7 +1132,7 @@ git commit -m "feat: versionamento de artefatos e quality gate de promoção"
   - `carregar_classificador(diretorio: Path, backend: str = "onnx") -> Classificador`: `ValueError` para backend inválido; `FileNotFoundError` citando o caminho se faltar artefato. Lê `versao` e `classes` do `metadata.json`.
   - fixture `diretorio_modelo -> Path`: um diretório com `modelo.joblib`, `modelo.onnx` e `metadata.json`
 
-- [ ] **Step 1: Adicionar a fixture ao `tests/conftest.py`** (no final do arquivo)
+- [x] **Step 1: Adicionar a fixture ao `tests/conftest.py`** (no final do arquivo)
 
 ```python
 @pytest.fixture(scope="session")
@@ -1153,7 +1151,7 @@ def diretorio_modelo(tmp_path_factory, pipeline_treinado, modelo_onnx):
     return diretorio
 ```
 
-- [ ] **Step 2: Escrever os testes que falham**
+- [x] **Step 2: Escrever os testes que falham**
 
 `tests/test_classificadores.py`:
 
@@ -1210,12 +1208,12 @@ def test_normal_classificado_como_normal(diretorio_modelo):
     assert carregar_classificador(diretorio_modelo, "onnx").prever(NORMAL).classe == "normal"
 ```
 
-- [ ] **Step 3: Rodar e ver falhar**
+- [x] **Step 3: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_classificadores.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.classificadores'`
 
-- [ ] **Step 4: Implementar `src/triagem/classificadores.py`**
+- [x] **Step 4: Implementar `src/triagem/classificadores.py`**
 
 ```python
 """Backends de inferência usados pela API: scikit-learn (original) e ONNX Runtime (otimizado)."""
@@ -1299,12 +1297,12 @@ def carregar_classificador(diretorio: Path, backend: str = "onnx") -> Classifica
     return OnnxClassificador(sessao, metadata["classes"], metadata["versao"])
 ```
 
-- [ ] **Step 5: Rodar e ver passar; lint**
+- [x] **Step 5: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_classificadores.py && uv run ruff check . && uv run ruff format --check .`
 Expected: 8 passed.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/triagem/classificadores.py tests/conftest.py tests/test_classificadores.py
@@ -1328,7 +1326,7 @@ git commit -m "feat: backends de inferência sklearn e ONNX Runtime"
   - `executar_pipeline(caminho_csv: Path, models_dir: Path, trabalho_dir: Path, n_estimators: int = 200) -> dict` com as chaves `versao`, `metricas`, `paridade_onnx` e `promocao`
   - CLI: `python -m triagem.treinar [--dados CSV] [--models-dir DIR] [--trabalho DIR] [--n-estimators N]`, que imprime o JSON do resultado e retorna 0
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 `tests/test_pipeline.py`:
 
@@ -1420,12 +1418,12 @@ def test_cli(csv_dados, tmp_path, capsys):
     assert saida["promocao"]["promovido"] is True
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_pipeline.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.pipeline'`
 
-- [ ] **Step 3: Implementar `src/triagem/pipeline.py`**
+- [x] **Step 3: Implementar `src/triagem/pipeline.py`**
 
 ```python
 """Etapas do pipeline de treino, reutilizadas pela DAG do Airflow e pelo CLI.
@@ -1558,7 +1556,7 @@ def executar_pipeline(
     }
 ```
 
-- [ ] **Step 4: Implementar `src/triagem/treinar.py`**
+- [x] **Step 4: Implementar `src/triagem/treinar.py`**
 
 ```python
 """CLI de treino: python -m triagem.treinar (usado pelo build Docker e para uso local)."""
@@ -1590,17 +1588,17 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 5: Rodar e ver passar; rodar a suíte inteira; lint**
+- [x] **Step 5: Rodar e ver passar; rodar a suíte inteira; lint**
 
 Run: `uv run pytest && uv run ruff check . && uv run ruff format --check .`
 Expected: todos passam.
 
-- [ ] **Step 6: Treinar o modelo real localmente**
+- [x] **Step 6: Treinar o modelo real localmente**
 
 Run: `uv run python -m triagem.treinar`
 Expected: JSON com `"promovido": true`, F1-macro entre 0,85 e 0,97 e `models/producao/` preenchido. Se o F1 ficar fora da faixa, ajuste `TAXA_RUIDO` ou a probabilidade de conclusão em `dados.py`, regenere o CSV e rode os testes de novo.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/triagem/pipeline.py src/triagem/treinar.py tests/test_pipeline.py
@@ -1622,7 +1620,7 @@ git commit -m "feat: etapas do pipeline de treino e CLI"
   - `app.app`: instância do módulo, usada pelo uvicorn (`triagem.api.app:app`)
   - Nomes das métricas expostas: `triagem_http_requests_total`, `triagem_http_request_duration_seconds`, `triagem_inferencia_duration_seconds`, `triagem_predicoes_total` e `triagem_modelo_info`
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 `tests/test_api.py`:
 
@@ -1734,12 +1732,12 @@ def test_startup_falha_sem_modelo(tmp_path, monkeypatch):
         pass
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_api.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.api'`
 
-- [ ] **Step 3: Implementar `src/triagem/api/schemas.py`**
+- [x] **Step 3: Implementar `src/triagem/api/schemas.py`**
 
 ```python
 """Contratos de entrada e saída da API."""
@@ -1773,7 +1771,7 @@ class RespostaSaude(BaseModel):
     backend: str
 ```
 
-- [ ] **Step 4: Implementar `src/triagem/api/metricas.py`**
+- [x] **Step 4: Implementar `src/triagem/api/metricas.py`**
 
 ```python
 """Métricas Prometheus da API (registry próprio por instância de app)."""
@@ -1816,7 +1814,7 @@ class MetricasApi:
         self.modelo = Info("triagem_modelo", "Versão e backend do modelo", registry=self.registry)
 ```
 
-- [ ] **Step 5: Implementar `src/triagem/api/app.py`**
+- [x] **Step 5: Implementar `src/triagem/api/app.py`**
 
 ```python
 """API de triagem de laudos (FastAPI)."""
@@ -1920,17 +1918,17 @@ def criar_app(classificador: Classificador | None = None) -> FastAPI:
 app = criar_app()
 ```
 
-- [ ] **Step 6: Rodar e ver passar; lint**
+- [x] **Step 6: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_api.py && uv run ruff check . && uv run ruff format --check .`
 Expected: todos passam. Se o label de rota inexistente não aparecer como `desconhecida`, confira se `_rota` roda **depois** do `call_next` (ela roda no `finally`).
 
-- [ ] **Step 7: Testar a API localmente de ponta a ponta**
+- [x] **Step 7: Testar a API localmente de ponta a ponta**
 
 Run: `uv run uvicorn triagem.api.app:app --port 8000` e, em outro terminal, `curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d "{\"texto\": \"Pneumotórax hipertensivo à direita\"}"`
 Expected: JSON com `"classe": "urgente"`. Depois, encerre o uvicorn.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/triagem/api tests/test_api.py
@@ -1954,7 +1952,7 @@ git commit -m "feat: API FastAPI de triagem instrumentada com Prometheus"
   - `gerar_relatorio_md(resultado: dict) -> str`
   - CLI: `python -m triagem.benchmark --modo {inprocess,http,ambos} [--model-dir] [--dados] [--url-sklearn] [--url-onnx] [--n] [--warmup] [--saida reports]`
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 `tests/test_benchmark.py`:
 
@@ -1999,12 +1997,12 @@ def test_relatorio_markdown(diretorio_modelo, split_pequeno):
     assert "P95" in md
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `uv run pytest tests/test_benchmark.py`
 Expected: FAIL com `ModuleNotFoundError: No module named 'triagem.benchmark'`
 
-- [ ] **Step 3: Implementar `src/triagem/benchmark.py`**
+- [x] **Step 3: Implementar `src/triagem/benchmark.py`**
 
 ```python
 """Benchmark de latência: modelo original (scikit-learn) vs. otimizado (ONNX Runtime).
@@ -2190,12 +2188,12 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4: Rodar e ver passar; lint**
+- [x] **Step 4: Rodar e ver passar; lint**
 
 Run: `uv run pytest tests/test_benchmark.py && uv run ruff check . && uv run ruff format --check .`
 Expected: 4 passed.
 
-- [ ] **Step 5: Commit** (os relatórios reais são gerados e commitados na Task 10, com o modo `ambos`)
+- [x] **Step 5: Commit** (os relatórios reais são gerados e commitados na Task 10, com o modo `ambos`)
 
 ```bash
 git add src/triagem/benchmark.py tests/test_benchmark.py
@@ -2212,7 +2210,7 @@ git commit -m "feat: benchmark de latência sklearn vs ONNX Runtime"
 - Consumes: o CLI `python -m triagem.treinar`, `triagem.api.app:app`, as métricas da Task 8 e o CLI de benchmark.
 - Produces: a imagem `triagem-api:local`; `scripts/smoke_test.sh <imagem> [porta]`, que retorna ≠0 em caso de falha (usado pelo CI na Task 12).
 
-- [ ] **Step 1: Criar `.dockerignore`**
+- [x] **Step 1: Criar `.dockerignore`**
 
 ```
 .git
@@ -2229,7 +2227,7 @@ docs
 tests
 ```
 
-- [ ] **Step 2: Criar o `Dockerfile`**
+- [x] **Step 2: Criar o `Dockerfile`**
 
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -2275,7 +2273,7 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=3 \
 CMD ["sh", "-c", "exec uvicorn triagem.api.app:app --host 0.0.0.0 --port ${PORT}"]
 ```
 
-- [ ] **Step 3: Build e verificação manual**
+- [x] **Step 3: Build e verificação manual**
 
 Run: `docker build -t triagem-api:local .`
 Expected: build conclui; o log do estágio `treino` mostra `"promovido": true`.
@@ -2286,7 +2284,7 @@ Expected: `{"status":"ok","versao_modelo":"<versao>","backend":"onnx"}`
 Run: `docker image ls triagem-api:local --format "{{.Size}}"`
 Expected: bem abaixo de 1 GB. Anote o tamanho para o README.
 
-- [ ] **Step 4: Criar `scripts/smoke_test.sh`** (marcar como executável: `git update-index --chmod=+x scripts/smoke_test.sh` depois do `git add`)
+- [x] **Step 4: Criar `scripts/smoke_test.sh`** (marcar como executável: `git update-index --chmod=+x scripts/smoke_test.sh` depois do `git add`)
 
 ```bash
 #!/usr/bin/env bash
@@ -2328,7 +2326,7 @@ echo "Smoke test OK"
 Run (Git Bash): `bash scripts/smoke_test.sh triagem-api:local 8000`
 Expected: termina com `Smoke test OK`.
 
-- [ ] **Step 5: Criar a configuração do Prometheus** (`monitoring/prometheus/prometheus.yml`)
+- [x] **Step 5: Criar a configuração do Prometheus** (`monitoring/prometheus/prometheus.yml`)
 
 ```yaml
 global:
@@ -2342,7 +2340,7 @@ scrape_configs:
       - targets: ["api:8000"]
 ```
 
-- [ ] **Step 6: Criar o provisionamento do Grafana**
+- [x] **Step 6: Criar o provisionamento do Grafana**
 
 `monitoring/grafana/provisioning/datasources/prometheus.yml`:
 
@@ -2372,7 +2370,7 @@ providers:
       path: /var/lib/grafana/dashboards
 ```
 
-- [ ] **Step 7: Criar o dashboard** (`monitoring/grafana/dashboards/triagem.json`)
+- [x] **Step 7: Criar o dashboard** (`monitoring/grafana/dashboards/triagem.json`)
 
 ```json
 {
@@ -2443,7 +2441,7 @@ providers:
 }
 ```
 
-- [ ] **Step 8: Criar os arquivos do Compose**
+- [x] **Step 8: Criar os arquivos do Compose**
 
 `docker-compose.yml`:
 
@@ -2495,7 +2493,7 @@ services:
       - ./models/producao:/app/models/producao:ro
 ```
 
-- [ ] **Step 9: Criar `scripts/gerar_carga.py`**
+- [x] **Step 9: Criar `scripts/gerar_carga.py`**
 
 ```python
 """Gera tráfego contra a API para alimentar o dashboard (inclui ~5% de payloads inválidos)."""
@@ -2552,20 +2550,20 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 10: Subir a stack e validar o dashboard**
+- [x] **Step 10: Subir a stack e validar o dashboard**
 
 Run: `docker compose up -d --build` e depois `uv run python scripts/gerar_carga.py --duracao 90`
 Expected: o resumo mostra majoritariamente status 200, com uns ~5% de 422.
 
 Verificar: `curl -s "localhost:9090/api/v1/targets" | grep -o '"health":"up"'` deve imprimir `"health":"up"`. `curl -s localhost:3000/api/dashboards/uid/triagem-api` deve retornar o JSON do dashboard (acesso anônimo). Abra `http://localhost:3000` e confira que os 7 painéis mostram dados.
 
-- [ ] **Step 11: Capturar o print do dashboard**
+- [x] **Step 11: Capturar o print do dashboard**
 
 Com a carga ainda rodando (ou logo após), rode:
 `& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --window-size=1600,1300 --virtual-time-budget=15000 --screenshot="$PWD\docs\img\dashboard.png" "http://localhost:3000/d/triagem-api?orgId=1&kiosk"`
 Expected: `docs/img/dashboard.png` mostra os painéis com dados. Abra a imagem para conferir. Se o Edge não existir, use outro Chromium headless com as mesmas flags.
 
-- [ ] **Step 12: Gerar os relatórios de latência (in-process e HTTP)**
+- [x] **Step 12: Gerar os relatórios de latência (in-process e HTTP)**
 
 Run:
 ```
@@ -2577,7 +2575,7 @@ docker rm -f triagem-sk triagem-ox
 ```
 Expected: `reports/latencia.md` e `reports/latencia.json` gerados, com o speedup do ONNX positivo nos dois modos. Registre os números reais (sem arredondar a favor do ONNX).
 
-- [ ] **Step 13: Commit**
+- [x] **Step 13: Commit**
 
 ```bash
 git add Dockerfile .dockerignore docker-compose.yml docker-compose.modelo-local.yml monitoring scripts reports docs/img
@@ -2594,7 +2592,7 @@ git commit -m "build: imagem Docker multi-stage e stack Prometheus + Grafana"
 - Consumes: `triagem.pipeline.ingerir`, `treinar_versao`, `avaliar_versao`, `exportar_versao`, `promover_se_aprovado` (importadas **dentro** das tasks, para o parse da DAG ficar leve).
 - Produces: a DAG `triagem_retreino` com as tasks `ingerir_dados`, `treinar_modelo`, `avaliar_modelo`, `exportar_onnx` e `promover_modelo`; `airflow/check_dag.py` (usado pelo CI) sai com código ≠0 se houver erro.
 
-- [ ] **Step 1: Criar `airflow/Dockerfile`**
+- [x] **Step 1: Criar `airflow/Dockerfile`**
 
 ```dockerfile
 FROM apache/airflow:3.3.2-python3.12
@@ -2608,7 +2606,7 @@ RUN pip install --no-cache-dir \
 ENV PYTHONPATH=/opt/airflow/src
 ```
 
-- [ ] **Step 2: Criar `dags/triagem_retreino.py`**
+- [x] **Step 2: Criar `dags/triagem_retreino.py`**
 
 ```python
 """Retreino semanal do classificador de urgência de laudos.
@@ -2688,7 +2686,7 @@ def triagem_retreino():
 triagem_retreino()
 ```
 
-- [ ] **Step 3: Criar `airflow/check_dag.py`**
+- [x] **Step 3: Criar `airflow/check_dag.py`**
 
 ```python
 """Valida que a DAG carrega sem erros e tem as tasks esperadas (usado no CI)."""
@@ -2714,7 +2712,7 @@ if tarefas != ESPERADAS:
 print("DAG OK:", sorted(tarefas))
 ```
 
-- [ ] **Step 4: Criar `docker-compose.airflow.yml`**
+- [x] **Step 4: Criar `docker-compose.airflow.yml`**
 
 ```yaml
 name: triagem-airflow
@@ -2742,20 +2740,20 @@ services:
       - "8080:8080"
 ```
 
-- [ ] **Step 5: Build e validação estática da DAG**
+- [x] **Step 5: Build e validação estática da DAG**
 
 Run: `docker compose -f docker-compose.airflow.yml build`
 Run: `docker run --rm -v "${PWD}/dags:/opt/airflow/dags:ro" -v "${PWD}/airflow/check_dag.py:/opt/airflow/check_dag.py:ro" --entrypoint python triagem-airflow:local /opt/airflow/check_dag.py`
 Expected: `DAG OK: [...5 tasks...]`
 
-- [ ] **Step 6: Execução real da DAG**
+- [x] **Step 6: Execução real da DAG**
 
 Run: `docker compose -f docker-compose.airflow.yml run --rm airflow bash -c "airflow db migrate && airflow dags test triagem_retreino"`
 Expected: as 5 tasks terminam em `success`; em `models/`, surge uma nova versão, e `models/producao/metadata.json` fica atualizado (ou a decisão de não promover aparece registrada no log com o motivo).
 
 Depois, suba a UI: `docker compose -f docker-compose.airflow.yml up -d`, abra `http://localhost:8080`, confira a DAG e o grafo e depois rode `docker compose -f docker-compose.airflow.yml down`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add dags airflow/Dockerfile airflow/check_dag.py docker-compose.airflow.yml
@@ -2770,12 +2768,12 @@ git commit -m "feat: DAG Airflow de retreino com quality gate de promoção"
 **Interfaces:**
 - Consumes: `scripts/smoke_test.sh`, `airflow/check_dag.py`, `airflow/Dockerfile`, `Dockerfile`, a configuração de pytest e ruff.
 
-- [ ] **Step 1: Conferir as versões atuais das actions**
+- [x] **Step 1: Conferir as versões atuais das actions**
 
 Run: `git ls-remote --tags https://github.com/actions/checkout "v*"`, e o mesmo para `astral-sh/setup-uv`, `docker/setup-buildx-action` e `docker/build-push-action`.
 Expected: use a **maior tag major** existente de cada uma (ex.: `v5`). Os valores abaixo assumem `checkout@v5`, `setup-uv@v7`, `setup-buildx-action@v3` e `build-push-action@v6`; ajuste se o `ls-remote` mostrar outra major mais recente.
 
-- [ ] **Step 2: Criar `.github/workflows/ci.yml`**
+- [x] **Step 2: Criar `.github/workflows/ci.yml`**
 
 ```yaml
 name: CI
@@ -2855,12 +2853,12 @@ jobs:
           --entrypoint python triagem-airflow:ci /opt/airflow/check_dag.py
 ```
 
-- [ ] **Step 3: Validar localmente o que der**
+- [x] **Step 3: Validar localmente o que der**
 
 Run: `uv run pytest --cov=triagem --cov-report=term-missing --cov-fail-under=80`
 Expected: passa, com cobertura ≥ 80%. Se ficar abaixo, adicione testes para as linhas descobertas em vez de baixar o limite.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add .github/workflows/ci.yml
@@ -2876,7 +2874,7 @@ git commit -m "ci: workflow com lint, testes, build + smoke test e validação d
 **Interfaces:**
 - Consumes: os números reais de `reports/latencia.md`, de `models/producao/metadata.json` (métricas) e do tamanho da imagem (Task 10, Step 3). **Nenhum número inventado:** copie dos arquivos gerados.
 
-- [ ] **Step 1: Escrever `README.md`** com estas seções, nesta ordem e todas preenchidas:
+- [x] **Step 1: Escrever `README.md`** com estas seções, nesta ordem e todas preenchidas:
   1. **Título e resumo:** o problema clínico em 3 frases e o badge do CI (`![CI](https://github.com/<usuario>/triagem-laudos-mlops/actions/workflows/ci.yml/badge.svg)`, com o `<usuario>` real obtido na Task 14 via `gh api user -q .login`; até lá, a linha fica fora do README e entra na Task 14).
   2. **Arquitetura:** diagrama Mermaid (`flowchart LR`) com Dados CSV → DAG Airflow (5 tasks) → `models/producao` → Imagem Docker (FastAPI + ONNX Runtime) → `/metrics` → Prometheus → Grafana; e GitHub Actions (lint, test, build + smoke, dag-check) apontando para a imagem.
   3. **Decisão de deploy em nuvem:** o conteúdo da seção 3 da spec (real-time vs. batch vs. serverless, justificativa clínica, tabela GCP e equivalentes AWS/Azure, cold start e `min-instances=1`, segurança/LGPD, FinOps, fluxo de CD futuro com OIDC → Artifact Registry → Cloud Run).
@@ -2890,13 +2888,13 @@ git commit -m "ci: workflow com lint, testes, build + smoke test e validação d
   11. **Limitações e próximos passos:** o que ficou fora de escopo (seção 15 da spec), com referência às aulas.
   12. **Vídeo STAR:** o link para `docs/roteiro_video_star.md` e a linha `Link do vídeo: (a ser adicionado após a gravação)`.
 
-- [ ] **Step 2: Escrever `docs/arquitetura.md`:** o diagrama Mermaid detalhado (componentes e portas), o fluxo de uma requisição (validação → normalização → ONNX → métricas), o fluxo de retreino (5 tasks, XComs e gate) e o mapeamento de cada aula para um componente (uma tabela com os 6 temas do resumo).
+- [x] **Step 2: Escrever `docs/arquitetura.md`:** o diagrama Mermaid detalhado (componentes e portas), o fluxo de uma requisição (validação → normalização → ONNX → métricas), o fluxo de retreino (5 tasks, XComs e gate) e o mapeamento de cada aula para um componente (uma tabela com os 6 temas do resumo).
 
-- [ ] **Step 3: Escrever `docs/roteiro_video_star.md`:** roteiro de 5 minutos com tempos (S 0:00–0:40, T 0:40–1:20, A 1:20–3:30, R 3:30–5:00), falas sugeridas e a lista exata de telas e comandos a mostrar (CI verde no GitHub, `docker compose up`, `gerar_carga`, dashboard, UI do Airflow com a DAG executada, tabela de latência). Os números vêm dos relatórios reais.
+- [x] **Step 3: Escrever `docs/roteiro_video_star.md`:** roteiro de 5 minutos com tempos (S 0:00–0:40, T 0:40–1:20, A 1:20–3:30, R 3:30–5:00), falas sugeridas e a lista exata de telas e comandos a mostrar (CI verde no GitHub, `docker compose up`, `gerar_carga`, dashboard, UI do Airflow com a DAG executada, tabela de latência). Os números vêm dos relatórios reais.
 
-- [ ] **Step 4: Verificar os comandos do README** executando cada um que ainda não tenha sido executado nas Tasks anteriores; corrija o README se algum divergir.
+- [x] **Step 4: Verificar os comandos do README** executando cada um que ainda não tenha sido executado nas Tasks anteriores; corrija o README se algum divergir.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add README.md docs/arquitetura.md docs/roteiro_video_star.md
@@ -2908,21 +2906,21 @@ git commit -m "docs: README com arquitetura em nuvem, execução, resultados e r
 **Files:**
 - Modify: `README.md` (badge do CI)
 
-- [ ] **Step 1: Garantir autenticação:** `gh auth status`. Se não houver login, **pare e peça ao usuário** para rodar `! gh auth login` (é um bloqueio real: exige a credencial dele).
+- [x] **Step 1: Garantir autenticação:** `gh auth status`. Se não houver login, **pare e peça ao usuário** para rodar `! gh auth login` (é um bloqueio real: exige a credencial dele).
 
-- [ ] **Step 2: Adicionar o badge do CI ao README** com o login real (`gh api user -q .login`) e fazer o commit:
+- [x] **Step 2: Adicionar o badge do CI ao README** com o login real (`gh api user -q .login`) e fazer o commit:
 
 ```bash
 git add README.md
 git commit -m "docs: badge do CI no README"
 ```
 
-- [ ] **Step 3: Criar o repositório e dar push**
+- [x] **Step 3: Criar o repositório e dar push**
 
 Run: `gh repo create triagem-laudos-mlops --public --source . --remote origin --push --description "Tech Challenge MLOps: triagem de laudos com FastAPI, ONNX, Airflow, Prometheus e Grafana"`
 Expected: a URL do repositório impressa e a branch `main` enviada.
 
-- [ ] **Step 4: Acompanhar o CI**
+- [x] **Step 4: Acompanhar o CI**
 
 Run: `gh run watch --exit-status $(gh run list --workflow ci.yml --limit 1 --json databaseId -q ".[0].databaseId")`
 Expected: os 4 jobs em verde. Se algum falhar, leia `gh run view --log-failed`, corrija com um commit `fix:`/`ci:`, faça o push e repita até ficar verde.

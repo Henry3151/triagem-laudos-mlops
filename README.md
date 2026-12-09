@@ -578,7 +578,7 @@ Conventional Commits em toda a evolução do projeto: **9** `feat` · **4** `doc
 | 17 | `e03dfee` | docs | instrução de AIRFLOW_UID para hosts Linux |
 
 O projeto seguiu **spec → plano → TDD**: a spec de design e o plano de implementação estão em
-[`docs/superpowers/`](docs/superpowers/), e cada funcionalidade entrou com o teste escrito antes.
+[`docs/design/`](docs/design/), e cada funcionalidade entrou com o teste escrito antes.
 
 ---
 

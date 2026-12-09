@@ -251,7 +251,7 @@ docs/
   arquitetura.md                        # diagrama (Mermaid) e fluxo ponta a ponta
   roteiro_video_star.md
   img/dashboard.png
-  superpowers/specs/ e superpowers/plans/
+  design/                               # spec e plano de implementação
 monitoring/
   prometheus/prometheus.yml
   grafana/provisioning/datasources/prometheus.yml
